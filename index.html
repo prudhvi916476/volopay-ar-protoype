@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volopay AR — Interactive Prototype</title>
+<style>
+:root{--navy:#111827;--muted:#6b7280;--line:#e8eaf0;--bg:#f6f7fb;--purple:#635bff;--green:#15966b;--orange:#d97706}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#171923}
+.app{display:flex;min-height:100vh}.sidebar{width:230px;background:#111827;color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:26px}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.8px;padding:0 12px}.brand span{color:#8d88ff}.tag{font-size:10px;color:#aeb4c2;letter-spacing:1.5px;padding:0 12px;margin-top:-20px}
+.nav{display:grid;gap:6px}.nav a{padding:11px 12px;color:#c7cad4;text-decoration:none;border-radius:9px;display:flex;gap:11px;align-items:center}.nav a.active,.nav a:hover{background:#292d42;color:#fff}.nav .ico{width:18px;text-align:center}
+.sidebottom{margin-top:auto;background:#20263a;border-radius:12px;padding:14px;color:#d7d9e1;font-size:12px;line-height:1.5}
+.main{flex:1;min-width:0}.top{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}
+.crumb{color:var(--muted);font-size:13px}.user{display:flex;align-items:center;gap:10px}.avatar{background:#e8e7ff;color:#5148db;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.content{max-width:1220px;margin:0 auto;padding:30px 34px 50px}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}.eyebrow{color:var(--purple);font-size:11px;font-weight:800;letter-spacing:1.3px}.heading h1{font-size:27px;letter-spacing:-.8px;margin:7px 0}.sub{color:var(--muted);margin:0}
+.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;font-size:13px}.primary{background:var(--purple);color:#fff}.primary:hover{background:#5148e5}.secondary{background:#fff;border:1px solid var(--line);color:#272a35}.success{background:#e8f7f0;color:#08784f}.btn:disabled{opacity:.45;cursor:not-allowed}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}.metric,.panel{background:#fff;border:1px solid var(--line);border-radius:13px}.metric{padding:17px}.metric .label{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:24px;margin:9px 0 4px}.metric small{color:var(--muted)}
+.panel{padding:20px;margin-bottom:18px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th{text-align:left;color:#858b99;font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:12px 10px;border-bottom:1px solid var(--line)}td{padding:14px 10px;border-bottom:1px solid #f0f1f5;font-size:13px}tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:700;background:#f0f1f5;color:#606575}.pill.sent{background:#fff4df;color:#a35c00}.pill.paid{background:#e8f7f0;color:#08784f}.pill.matched{background:#e9e8ff;color:#5148db}
+.steps{display:flex;gap:8px;margin:14px 0 20px}.step{flex:1;border-radius:9px;padding:11px;background:#f1f2f7;color:#73798a;font-size:12px;font-weight:700;text-align:center}.step.done{background:#e8f7f0;color:#08784f}.step.current{background:#eeedff;color:#5148db}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{background:#f8f9fc;padding:12px;border-radius:9px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field b{font-size:14px}
+.actionbox{border:1px solid var(--line);border-radius:11px;padding:15px;margin-top:14px}.actionbox p{color:var(--muted);font-size:12px;line-height:1.5;margin:7px 0 13px}
+.activity{display:grid;gap:14px}.event{display:flex;gap:11px;align-items:flex-start}.dot{width:9px;height:9px;border-radius:50%;background:#b6b9c7;margin-top:5px;flex:none}.event b{font-size:12px}.event small{display:block;color:var(--muted);margin-top:3px}
+.note{font-size:11px;color:#7c8291;line-height:1.5;margin-top:12px}
+.toast{position:fixed;bottom:22px;right:22px;background:#171923;color:#fff;padding:13px 17px;border-radius:10px;box-shadow:0 8px 30px #0002;display:none}
+.modalback{position:fixed;inset:0;background:#11182788;display:none;align-items:center;justify-content:center;padding:18px}.modal{background:#fff;width:min(500px,100%);border-radius:15px;padding:24px;box-shadow:0 20px 60px #0003}.modal h2{margin:0 0 18px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid label{font-size:12px;color:var(--muted);display:grid;gap:6px}.formgrid input{border:1px solid var(--line);border-radius:8px;padding:11px;font:inherit;width:100%}.formgrid .wide{grid-column:1/-1}.modalactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+@media(max-width:900px){.sidebar{width:66px;padding:20px 8px}.brand{font-size:0;padding:0;text-align:center}.brand:after{content:"V";font-size:22px}.tag,.nav .txt,.sidebottom{display:none}.nav a{justify-content:center}.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.content{padding:22px 16px}.top{padding:0 16px}}
+@media(max-width:520px){.metrics{grid-template-columns:1fr 1fr}.heading{display:block}.heading .btn{margin-top:15px}.detail{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">volo<span>pay</span></div><div class="tag">RECEIVABLES</div>
+  <nav class="nav">
+    <a class="active" href="#overview"><span class="ico">▦</span><span class="txt">Overview</span></a>
+    <a href="#invoices"><span class="ico">▤</span><span class="txt">Invoices</span></a>
+    <a href="#customers"><span class="ico">♙</span><span class="txt">Customers</span></a>
+    <a href="#payments"><span class="ico">↔</span><span class="txt">Payments</span></a>
+    <a href="#reports"><span class="ico">▥</span><span class="txt">Reports</span></a>
+  </nav>
+  <div class="sidebottom"><b>Partner workspace</b><br>Demo account · India<br><span style="color:#9da4b5">Prototype environment</span></div>
+</aside>
+<main class="main">
+<header class="top"><div class="crumb">Workspace&nbsp; / &nbsp;<b>Accounts Receivable</b></div><div class="user"><span class="muted">Demo Company</span><div class="avatar">DC</div></div></header>
+<div class="content">
+  <div class="heading"><div><div class="eyebrow">ACCOUNTS RECEIVABLE</div><h1>Receivables overview</h1><p class="sub">Track invoices, payments and reconciliation in one place.</p></div><button class="btn primary" onclick="openModal()">＋ Create invoice</button></div>
+  <section class="metrics">
+    <div class="metric"><div class="label">Total outstanding</div><strong id="outstanding">₹48,500</strong><small>Across open invoices</small></div>
+    <div class="metric"><div class="label">Collected this month</div><strong id="collected">₹1,24,000</strong><small>Demo figures</small></div>
+    <div class="metric"><div class="label">Awaiting payment</div><strong id="awaiting">3</strong><small>Invoices sent</small></div>
+    <div class="metric"><div class="label">Auto-matched</div><strong id="matchedCount">12</strong><small>Payments reconciled</small></div>
+  </section>
+  <div class="grid">
+    <section class="panel" id="invoices">
+      <div class="panelhead"><h2>Recent invoices</h2><span class="muted" style="font-size:12px">All activity</span></div>
+      <div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody id="invoiceRows">
+      <tr><td><b>INV-2026-014</b><br><small class="muted">08 Dec 2026</small></td><td>Northstar Labs</td><td>₹25,000</td><td><span class="pill sent">Sent</span></td></tr>
+      <tr><td><b>INV-2026-013</b><br><small class="muted">06 Dec 2026</small></td><td>BluePeak Media</td><td>₹18,500</td><td><span class="pill paid">Paid</span></td></tr>
+      <tr><td><b>INV-2026-012</b><br><small class="muted">04 Dec 2026</small></td><td>UrbanCraft Co.</td><td>₹5,000</td><td><span class="pill matched">Paid · Matched</span></td></tr>
+      </tbody></table></div>
+      <p class="note">Select the demo invoice below to walk through the customer payment and matching journey.</p>
+    </section>
+    <section class="panel">
+      <div class="panelhead"><h2>Invoice journey</h2><span class="pill sent" id="journeyBadge">Draft</span></div>
+      <div class="steps"><div class="step current" id="s1">1 · Sent</div><div class="step" id="s2">2 · Paid</div><div class="step" id="s3">3 · Matched</div></div>
+      <div class="detail">
+        <div class="field"><label>Invoice number</label><b id="dNum">INV-2026-015</b></div>
+        <div class="field"><label>Customer</label><b id="dCustomer">Aster Technologies</b></div>
+        <div class="field"><label>Amount due</label><b id="dAmount">₹32,000</b></div>
+        <div class="field"><label>Due date</label><b id="dDue">22 Dec 2026</b></div>
+      </div>
+      <div class="actionbox"><b id="actionTitle">Ready to send invoice</b><p id="actionDesc">Send the invoice to your customer. The invoice status will update so your team can track it.</p><button class="btn primary" id="actionBtn" onclick="advance()">Send invoice</button></div>
+      <p class="note">For demonstration only: actions update this browser prototype and do not send a real email or initiate a real payment.</p>
+    </section>
+  </div>
+  <section class="panel" id="payments">
+    <div class="panelhead"><h2>Payment activity</h2><span class="muted" style="font-size:12px">Live demo simulation</span></div>
+    <div class="activity" id="activity">
+      <div class="event"><span class="dot"></span><div><b>₹18,500 payment received</b><small>BluePeak Media · INV-2026-013 · Payment recorded</small></div></div>
+      <div class="event"><span class="dot"></span><div><b>₹5,000 automatically matched</b><small>UrbanCraft Co. · INV-2026-012 · Reconciled</small></div></div>
+    </div>
+  </section>
+  <p class="note">Concept UI created for a recruitment assignment. Product workflow is illustrative; exact production features, integrations and payment rails would require confirmation with Volopay.</p>
+</div>
+</main>
+</div>
+<div class="modalback" id="modal">
+ <div class="modal"><h2>Create a demo invoice</h2>
+  <div class="formgrid">
+   <label>Customer name<input id="customerInput" value="Aster Technologies"></label>
+   <label>Amount (INR)<input id="amountInput" type="number" min="1" value="32000"></label>
+   <label class="wide">Invoice description<input id="descInput" value="Software development services"></label>
+   <label>Invoice number<input id="numberInput" value="INV-2026-015"></label>
+   <label>Due date<input id="dueInput" type="date" value="2026-12-22"></label>
+  </div>
+  <div class="modalactions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveInvoice()">Create invoice</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let stage=0, invoice={customer:"Aster Technologies",amount:32000,number:"INV-2026-015",due:"22 Dec 2026",desc:"Software development services"};
+function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
+function openModal(){document.getElementById("modal").style.display="flex"}
+function closeModal(){document.getElementById("modal").style.display="none"}
+function toast(t){let el=document.getElementById("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2600)}
+function saveInvoice(){
+ let c=document.getElementById("customerInput").value.trim(),a=Number(document.getElementById("amountInput").value),n=document.getElementById("numberInput").value.trim(),d=document.getElementById("dueInput").value;
+ if(!c||!n||!a||a<1||!d){toast("Please complete all invoice details.");return}
+ invoice={customer:c,amount:a,number:n,due:new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}),desc:document.getElementById("descInput").value};
+ stage=0;closeModal();render();toast("Invoice created as draft.");
+}
+function render(){
+ document.getElementById("dNum").textContent=invoice.number;document.getElementById("dCustomer").textContent=invoice.customer;document.getElementById("dAmount").textContent=money(invoice.amount);document.getElementById("dDue").textContent=invoice.due;
+ let titles=["Ready to send invoice","Waiting for customer payment","Payment received — ready to match","Payment successfully matched"];
+ let desc=["Send the invoice to your customer. The invoice status will update so your team can track it.","The invoice has been sent. Simulate the customer paying to move to the next step.","A payment has been recorded. Match it to this invoice to complete reconciliation.","The payment is matched to the correct invoice. Your receivables record is up to date."];
+ let labels=["Send invoice","Simulate customer payment","Match payment automatically","Journey complete ✓"];
+ document.getElementById("actionTitle").textContent=titles[stage];document.getElementById("actionDesc").textContent=desc[stage];document.getElementById("actionBtn").textContent=labels[stage];document.getElementById("actionBtn").disabled=stage===3;
+ document.getElementById("journeyBadge").textContent=["Draft","Sent","Paid","Paid · Matched"][stage];
+ document.getElementById("journeyBadge").className="pill "+(stage===0?"":stage===1?"sent":stage===2?"paid":"matched");
+ ["s1","s2","s3"].forEach((id,i)=>{let e=document.getElementById(id);e.className="step"+(stage>i?" done":stage===i?" current":"")});
+ let status=stage===0?"Draft":stage===1?"Sent":stage===2?"Paid":"Paid · Matched";
+ document.getElementById("invoiceRows").innerHTML=`<tr><td><b>${invoice.number}</b><br><small class="muted">08 Dec 2026</small></td><td>${escapeHtml(invoice.customer)}</td><td>${money(invoice.amount)}</td><td><span class="pill ${stage===1?"sent":stage===2?"paid":stage===3?"matched":""}">${status}</span></td></tr>
+ <tr><td><b>INV-2026-014</b><br><small class="muted">08 Dec 2026</small></td><td>Northstar Labs</td><td>₹25,000</td><td><span class="pill sent">Sent</span></td></tr>
+ <tr><td><b>INV-2026-013</b><br><small class="muted">06 Dec 2026</small></td><td>BluePeak Media</td><td>₹18,500</td><td><span class="pill paid">Paid</span></td></tr>`;
+ document.getElementById("outstanding").textContent=money(48500+(stage<2?invoice.amount:0));
+ document.getElementById("awaiting").textContent=stage===1?4:3;
+ document.getElementById("collected").textContent=money(124000+(stage>=2?invoice.amount:0));
+ document.getElementById("matchedCount").textContent=12+(stage===3?1:0);
+}
+function advance(){
+ if(stage===0){stage=1;addActivity("Invoice sent to "+invoice.customer,invoice.number+" · "+money(invoice.amount)+" · Awaiting payment");toast("Demo invoice marked as sent.")}
+ else if(stage===1){stage=2;addActivity("Payment received from "+invoice.customer,invoice.number+" · "+money(invoice.amount)+" · Payment recorded");toast("Demo payment recorded successfully.")}
+ else if(stage===2){stage=3;addActivity("Payment automatically matched",invoice.customer+" · "+invoice.number+" · "+money(invoice.amount)+" · Reconciled");toast("Payment matched to "+invoice.number+".")}
+ render();
+}
+function addActivity(title,sub){let d=document.createElement("div");d.className="event";d.innerHTML='<span class="dot"></span><div><b>'+escapeHtml(title)+'</b><small>'+escapeHtml(sub)+'</small></div>';document.getElementById("activity").prepend(d)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body></html>
